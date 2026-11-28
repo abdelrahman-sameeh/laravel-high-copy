@@ -1,0 +1,16 @@
+{
+    "name": "abdelrahman/booking-api",
+    "autoload": {
+        "psr-4": {
+            "Core\\": "core/",
+            "App\\": "app/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Abdelrahman Sameeh",
+            "email": "abdelrahman.sameeh507@gmail.com"
+        }
+    ],
+    "require": {}
+}
