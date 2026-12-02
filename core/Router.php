@@ -1,0 +1,142 @@
+<?php
+namespace Core;
+
+class Router
+{
+  private array $routes = [];
+  private array $dynamicRoutes = [];
+
+  public function get($path, array|callable $handler)
+  {
+    $this->addRoute('GET', $path, $handler);
+  }
+  public function post($path, array|callable $handler)
+  {
+    $this->addRoute('POST', $path, $handler);
+  }
+  public function put($path, array|callable $handler)
+  {
+    $this->addRoute('PUT', $path, $handler);
+  }
+
+  public function patch($path, array|callable $handler)
+  {
+    $this->addRoute('PATCH', $path, $handler);
+  }
+  public function delete($path, array|callable $handler)
+  {
+    $this->addRoute('DELETE', $path, $handler);
+  }
+
+  public function dispatch(Request $request)
+  {
+    $method = $request->method();
+    $path = $request->path();
+
+    $route = $this->matchRoute($path);
+
+    if ($route === null) {
+      return $this->notFound();
+    }
+
+    $handler = $route['methods'][$method] ?? null;
+
+    if ($handler === null) {
+      return $this->notAllowed($route['methods']);
+    }
+
+    return $this->executeHandler($handler, $route['params']);
+  }
+
+  private function isDynamicRoutes($path)
+  {
+    return preg_match('/\{[^}]+\}/', $path) === 1;
+  }
+
+  private function convertPathToRegex($path)
+  {
+    return "#^" . preg_replace('/\{[^}]+\}/', '([^/]+)', $path) . "$#";
+  }
+
+  private function addRoute(string $method, string $path, array|callable $handler)
+  {
+    if ($this->isDynamicRoutes($path)) {
+      $pattern = $this->convertPathToRegex($path);
+      $this->dynamicRoutes[$pattern][$method] = $handler;
+      return;
+    }
+    $this->routes[$path][$method] = $handler;
+  }
+
+
+  private function matchRoute(string $path)
+  {
+    if (isset($this->routes[$path])) {
+      return [
+        'methods' => $this->routes[$path],
+        'params' => []
+      ];
+    }
+
+    foreach ($this->dynamicRoutes as $pattern => $methods) {
+      if (preg_match($pattern, $path, $matches)) {
+        return [
+          'methods' => $methods,
+          'params' => array_slice($matches, 1)
+        ];
+      }
+    }
+
+    return null;
+  }
+
+  private function executeHandler(array|callable $handler, array $params)
+  {
+    if (is_callable($handler)) {
+      return $handler(...$params);
+    }
+
+    if (
+      !isset($handler[0], $handler[1]) ||
+      count($handler) !== 2 ||
+      !is_string($handler[0]) ||
+      !is_string($handler[1])
+    ) {
+      throw new \LogicException('Invalid route handler');
+    }
+
+    [$class, $action] = $handler;
+
+    if (!class_exists($class)) {
+      throw new \LogicException(
+        "Controller [$class] not found"
+      );
+    }
+
+    $controller = new $class();
+
+    if (!is_callable([$controller, $action])) {
+      throw new \LogicException(
+        "Action [$class::$action] is not callable"
+      );
+    }
+
+    return $controller->$action(...$params);
+  }
+
+  private function notFound()
+  {
+    return (new Response())->status(404)->json([
+      'message' => 'Route Not Found'
+    ])->send();
+  }
+
+  private function notAllowed($methods)
+  {
+    return (new Response())->status(405)->header('Allow', implode(', ', array_keys($methods)))->json([
+      'message' => 'Method Not Allowed',
+    ])->send();
+  }
+
+}
+

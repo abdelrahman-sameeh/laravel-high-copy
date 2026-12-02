@@ -1,6 +1,4 @@
 <?php
-
-
 namespace Core;
 
 class Request
@@ -12,9 +10,8 @@ class Request
 
   public function path(): string
   {
-    return parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: "/";
+    return parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
   }
-
 
   public function query(?string $key = null, mixed $default = null): mixed
   {

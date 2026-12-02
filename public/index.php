@@ -1,27 +1,17 @@
 <?php
 require_once __DIR__ . '/../vendor/autoload.php';
 
-// use Core\Response;
-// use Core\Request;
-
-// $response = new Response();
+use Core\Request;
+use Core\Router;
 
 
-// echo json_encode([
-//   'message' => 'Welcome to booking system',
-//   'method' => $request->method(),
-//   'path' => $request->path(),
-//   'query' => $request->query(),
-//   'body' => $request->body(),
-//   'headers' => $request->headers(),
-// ]);
+$router = new Router();
+$request = new Request();
+
+$registerRoutes = require __DIR__ . '/../routes/api.php';
+
+$registerRoutes($router);
+
+echo $router->dispatch(new Request());
 
 
-// $response
-//   ->status(201)
-//   ->header("one", "two")
-//   ->header("three", "four")
-//   ->json([
-//     "name" => "ahmed"
-//   ])
-//   ->send();
