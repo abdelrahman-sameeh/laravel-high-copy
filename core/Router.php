@@ -6,6 +6,12 @@ class Router
   private array $routes = [];
   private array $dynamicRoutes = [];
 
+
+  public function __construct(private Container $container){
+
+  }
+
+
   public function get($path, array|callable $handler)
   {
     $this->addRoute('GET', $path, $handler);
@@ -113,7 +119,7 @@ class Router
       );
     }
 
-    $controller = new $class();
+    $controller = $this->container->make($class);
 
     if (!is_callable([$controller, $action])) {
       throw new \LogicException(
