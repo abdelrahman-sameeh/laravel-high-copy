@@ -1,12 +1,19 @@
 <?php
 require_once __DIR__ . '/../vendor/autoload.php';
 
+use Core\ExceptionHandler;
 use Core\Request;
 
-$router = require __DIR__ . '/../bootstrap/app.php';
+try {
 
-$registerRoutes = require __DIR__ . '/../routes/api.php';
+  $router = require __DIR__ . '/../bootstrap/app.php';
+  $registerRoutes = require __DIR__ . '/../routes/api.php';
+  $registerRoutes($router);
+  $router->dispatch(new Request());
 
-$registerRoutes($router);
+} catch (Throwable $e) {
 
-echo $router->dispatch(new Request());
+  $exceptionHandler = new ExceptionHandler();
+  $exceptionHandler->handle($e);
+
+}

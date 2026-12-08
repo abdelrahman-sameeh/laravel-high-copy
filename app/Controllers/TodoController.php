@@ -4,6 +4,9 @@ namespace App\Controllers;
 
 use App\Services\TodoService;
 use Core\Response;
+use ErrorException;
+use Exception;
+use ReflectionException;
 
 
 
@@ -19,6 +22,7 @@ class TodoController
 
   public function show()
   {
+    // throw new Exception('test');
 
     return (new Response())->json([
       'data' => [

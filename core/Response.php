@@ -33,7 +33,7 @@ class Response
     foreach ($this->headers as $key => $value) {
       header($key . ": " . $value);
     }
-    return $this->body;
+    echo $this->body;
   }
 
 }
