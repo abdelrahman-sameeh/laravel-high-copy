@@ -1,14 +1,17 @@
 <?php
 namespace Core;
 
+use Core\Contracts\ResponseInterface;
+use Core\Exceptions\HttpException;
+
 class Router
 {
   private array $routes = [];
   private array $dynamicRoutes = [];
 
 
-  public function __construct(private Container $container){
-
+  public function __construct(private Container $container)
+  {
   }
 
 
@@ -96,38 +99,47 @@ class Router
     return null;
   }
 
-  private function executeHandler(array|callable $handler, array $params)
+  private function executeHandler(array|callable $handler, array $params): ResponseInterface
   {
     if (is_callable($handler)) {
-      return $handler(...$params);
+      $result = $handler(...$params);
+    } else {
+
+      if (
+        !isset($handler[0], $handler[1]) ||
+        count($handler) !== 2 ||
+        !is_string($handler[0]) ||
+        !is_string($handler[1])
+      ) {
+        throw new HttpException('Invalid route handler');
+      }
+
+      [$class, $action] = $handler;
+
+      if (!class_exists($class)) {
+        throw new HttpException(
+          "Controller [$class] not found"
+        );
+      }
+
+      $controller = $this->container->make($class);
+
+      if (!is_callable([$controller, $action])) {
+        throw new HttpException(
+          "Action [$class::$action] is not callable"
+        );
+      }
+
+      $result = $controller->$action(...$params);
     }
 
-    if (
-      !isset($handler[0], $handler[1]) ||
-      count($handler) !== 2 ||
-      !is_string($handler[0]) ||
-      !is_string($handler[1])
-    ) {
-      throw new \LogicException('Invalid route handler');
-    }
-
-    [$class, $action] = $handler;
-
-    if (!class_exists($class)) {
-      throw new \LogicException(
-        "Controller [$class] not found"
+    if (!$result instanceof ResponseInterface) {
+      throw new HttpException(
+        'Route handler must return ResponseInterface'
       );
     }
 
-    $controller = $this->container->make($class);
-
-    if (!is_callable([$controller, $action])) {
-      throw new \LogicException(
-        "Action [$class::$action] is not callable"
-      );
-    }
-
-    return $controller->$action(...$params);
+    return $result;
   }
 
   private function notFound()

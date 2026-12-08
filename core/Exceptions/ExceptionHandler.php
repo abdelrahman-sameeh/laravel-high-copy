@@ -1,9 +1,11 @@
 <?php
 
 
-namespace Core;
+namespace Core\Exceptions;
 
-use HttpException;
+
+use Core\Exceptions\HttpException;
+use Core\Response;
 use Throwable;
 
 
@@ -19,11 +21,19 @@ class ExceptionHandler
       $message = $e->getMessage();
     }else{
       // log error
+      error_log((string) $e);
     }
-    (new Response())->status($statusCode)->json([
+
+    $data = [
       "status" => 'failed',
       "message" => $message,
-    ])->send();
+      "traceString" => $e->getTraceAsString(),
+      "file" => $e->getFile(),
+      "line" => $e->getLine(),
+      "trace" => $e->getTrace(),
+    ];
+
+    (new Response())->status($statusCode)->json($data)->send();
   }
 
 }
