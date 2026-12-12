@@ -2,6 +2,8 @@
 
 namespace Core;
 
+use ReflectionNamedType;
+
 
 class Container
 {
@@ -31,7 +33,10 @@ class Container
     $parameters = $constructor->getParameters();
 
     foreach ($parameters as $parameter) {
-      $dependencies[] = $this->make($parameter->getType()->getName());
+      $type = $parameter->getType();
+      if ($type instanceof ReflectionNamedType && !$type->isBuiltin()) {
+        $dependencies[] = $this->make($type->getName());
+      }
     }
 
     return $reflection->newInstanceArgs($dependencies);

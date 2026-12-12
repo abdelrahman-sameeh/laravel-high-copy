@@ -8,9 +8,10 @@ class Router
 {
   private array $routes = [];
   private array $dynamicRoutes = [];
+  private array $middlewares = [];
 
 
-  public function __construct(private Container $container)
+  public function __construct(private Container $container, private Pipeline $pipeline)
   {
   }
 
@@ -48,13 +49,28 @@ class Router
       return $this->notFound();
     }
 
-    $handler = $route['methods'][$method] ?? null;
+    $routeData = $route['methods'][$method] ?? null;
 
-    if ($handler === null) {
+    if ($routeData === null) {
       return $this->notAllowed($route['methods']);
     }
 
-    return $this->executeHandler($handler, $route['params']);
+    $handler = $routeData['handler'];
+    $middlewares = $routeData['middlewares'];
+
+    return $this->pipeline
+      ->send($request)
+      ->through($middlewares)
+      ->then(
+        fn($request) =>
+          $this->executeHandler($handler, $route['params'])
+      );
+  }
+
+  public function middlewares(...$middlewares)
+  {
+    $this->middlewares = $middlewares;
+    return $this;
   }
 
   private function isDynamicRoutes($path)
@@ -67,14 +83,25 @@ class Router
     return "#^" . preg_replace('/\{[^}]+\}/', '([^/]+)', $path) . "$#";
   }
 
-  private function addRoute(string $method, string $path, array|callable $handler)
-  {
+  private function addRoute(
+    string $method,
+    string $path,
+    array|callable $handler
+  ) {
+    $route = [
+      'handler' => $handler,
+      'middlewares' => $this->middlewares,
+    ];
+
     if ($this->isDynamicRoutes($path)) {
       $pattern = $this->convertPathToRegex($path);
-      $this->dynamicRoutes[$pattern][$method] = $handler;
-      return;
+
+      $this->dynamicRoutes[$pattern][$method] = $route;
+    } else {
+      $this->routes[$path][$method] = $route;
     }
-    $this->routes[$path][$method] = $handler;
+
+    $this->middlewares = [];
   }
 
 

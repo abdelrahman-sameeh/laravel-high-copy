@@ -1,12 +1,13 @@
 <?php
 
 use App\Controllers\TodoController;
+use App\Middlewares\LoggingMiddleware;
 use Core\Router;
 
 
 return function(Router $router){
 
-  $router->get('/api/users', [TodoController::class, 'show']);
+  $router->middlewares(LoggingMiddleware::class)->get('/api/todos', [TodoController::class, 'show']);
 
 
 
