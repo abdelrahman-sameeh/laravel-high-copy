@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Services\TodoService;
+use Core\Request;
 use Core\Response;
 
 
@@ -16,8 +17,11 @@ class TodoController
   }
 
 
-  public function show()
+  public function show(Request $request)
   {
+
+    var_dump($request->email);
+
     return (new Response())->json([
       'data' => [
         'learn rust',

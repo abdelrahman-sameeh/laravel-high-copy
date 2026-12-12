@@ -7,17 +7,20 @@ use Core\Contracts\ResponseInterface;
 use Core\Request;
 
 
-class LoggingMiddleware implements MiddlewareInterface{
+class LoggingMiddleware implements MiddlewareInterface
+{
 
-  public function handle(Request $request, callable $next): ResponseInterface{
+  public function handle(Request $request, callable $next): ResponseInterface
+  {
 
-        error_log('Request: ' . $request->method());
+    $request->email = "test";
+    error_log('Request: ' . $request->method());
 
-        $response = $next($request);
+    $response = $next($request);
 
-        error_log('Response handled');
+    error_log('Response handled');
 
-        return $response;
+    return $response;
 
   }
 

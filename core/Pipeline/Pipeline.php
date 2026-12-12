@@ -1,9 +1,12 @@
 <?php
 
-namespace Core;
+namespace Core\Pipeline;
 
-use Core\Contracts\PipelineInterface;
+use Core\Container;
 use Core\Contracts\ResponseInterface;
+use Core\Request;
+use Core\Contracts\PipelineInterface;
+
 
 
 

@@ -3,6 +3,7 @@ namespace Core;
 
 use Core\Contracts\ResponseInterface;
 use Core\Exceptions\HttpException;
+use Core\Pipeline\Pipeline;
 
 class Router
 {
@@ -63,7 +64,7 @@ class Router
       ->through($middlewares)
       ->then(
         fn($request) =>
-          $this->executeHandler($handler, $route['params'])
+          $this->executeHandler($handler, $request, $route['params'])
       );
   }
 
@@ -126,7 +127,7 @@ class Router
     return null;
   }
 
-  private function executeHandler(array|callable $handler, array $params): ResponseInterface
+  private function executeHandler(array|callable $handler, Request $request, array $params): ResponseInterface
   {
     if (is_callable($handler)) {
       $result = $handler(...$params);
@@ -157,7 +158,7 @@ class Router
         );
       }
 
-      $result = $controller->$action(...$params);
+      $result = $controller->$action($request, ...$params);
     }
 
     if (!$result instanceof ResponseInterface) {

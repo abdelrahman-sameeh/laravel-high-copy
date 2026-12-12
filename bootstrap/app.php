@@ -1,7 +1,7 @@
 <?php
 
 use Core\Container;
-use Core\Pipeline;
+use Core\Pipeline\Pipeline;
 use Core\Router;
 
 
