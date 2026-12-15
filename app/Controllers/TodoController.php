@@ -20,7 +20,7 @@ class TodoController
   public function show(Request $request)
   {
 
-    var_dump($request->email);
+    var_dump($this->todoService->getTodos());
 
     return (new Response())->json([
       'data' => [

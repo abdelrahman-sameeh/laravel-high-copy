@@ -1,7 +1,9 @@
 <?php
 namespace Core;
 
-class Request
+use Core\Contracts\RequestInterface;
+
+class Request implements RequestInterface
 {
   public function method(): string
   {

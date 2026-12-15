@@ -8,6 +8,9 @@ return function (Router $router) {
    * /routes/
           /todos.php
     and insert name of file to files array
+    $files = [
+      'todos.php'
+    ];
   */       
   $files = [
     'todos.php'

@@ -130,7 +130,7 @@ class Router
   private function executeHandler(array|callable $handler, Request $request, array $params): ResponseInterface
   {
     if (is_callable($handler)) {
-      $result = $handler(...$params);
+      $result = $handler($request, ...$params);
     } else {
 
       if (
@@ -174,14 +174,14 @@ class Router
   {
     return (new Response())->status(404)->json([
       'message' => 'Route Not Found'
-    ])->send();
+    ]);
   }
 
   private function notAllowed($methods)
   {
     return (new Response())->status(405)->header('Allow', implode(', ', array_keys($methods)))->json([
       'message' => 'Method Not Allowed',
-    ])->send();
+    ]);
   }
 
 }
