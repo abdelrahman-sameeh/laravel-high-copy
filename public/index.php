@@ -1,10 +1,13 @@
 <?php
 require_once __DIR__ . '/../vendor/autoload.php';
 
-
+use Core\Environment;
 use Core\Exceptions\ExceptionHandler;
 use Core\Request;
 
+$env = new Environment();
+$env->load(".env");
+$env->load(".production.env");
 
 
 try {
